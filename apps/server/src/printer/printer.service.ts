@@ -100,7 +100,11 @@ export class PrinterService {
 
       let url = publicUrl;
 
-      if ([publicUrl, storageUrl].some((url) => /https?:\/\/localhost(:\d+)?/.test(url))) {
+      if (
+        [publicUrl, storageUrl].some((url) =>
+          /https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?/.test(url),
+        )
+      ) {
         // Switch client URL from `http[s]://localhost[:port]` to `http[s]://host.docker.internal[:port]` in development
         // This is required because the browser is running in a container and the client is running on the host machine.
         url = url.replace(
@@ -137,6 +141,9 @@ export class PrinterService {
 
       const processPage = async (index: number) => {
         const pageElement = await page.$(`[data-page="${index}"]`);
+        if (!pageElement) {
+          throw new Error(`Page ${index} not found in DOM`);
+        }
         // eslint-disable-next-line unicorn/no-await-expression-member
         const width = (await (await pageElement?.getProperty("scrollWidth"))?.jsonValue()) ?? 0;
         // eslint-disable-next-line unicorn/no-await-expression-member
